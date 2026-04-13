@@ -1,0 +1,121 @@
+# SmartCast Factory — Waypoint definitions
+# Demo track: 2.0m (x) × 1.0m (y)
+# Coordinates in meters from origin (bottom-left corner)
+#
+# Zone layout:
+#   Equipment row (y ≈ 0.20): Production stations
+#   AMR corridor  (y ≈ 0.50): Main travel path
+#   Storage row   (y ≈ 0.80): Storage & shipping
+#   Charging      (0.08, 0.85): AMR dock
+
+waypoints:
+  # === Production station pickup/dropoff points (AMR corridor side) ===
+  melting_pickup:
+    x: 0.20
+    y: 0.40
+    yaw: -1.5708   # facing south (toward equipment)
+
+  mold_pickup:
+    x: 0.42
+    y: 0.40
+    yaw: -1.5708
+
+  pouring_pickup:
+    x: 0.65
+    y: 0.40
+    yaw: -1.5708
+
+  cooling_pickup:
+    x: 0.90
+    y: 0.40
+    yaw: -1.5708
+
+  demolding_pickup:
+    x: 1.15
+    y: 0.40
+    yaw: -1.5708
+
+  inspection_pickup:
+    x: 1.40
+    y: 0.40
+    yaw: -1.5708
+
+  # === Storage row dropoff points ===
+  storage_dropoff:
+    x: 1.65
+    y: 0.70
+    yaw: 1.5708    # facing north (toward rack)
+
+  defect_dropoff:
+    x: 1.85
+    y: 0.70
+    yaw: 1.5708
+
+  shipping_dropoff:
+    x: 1.85
+    y: 0.50
+    yaw: 0.0       # facing east
+
+  # === AMR home positions ===
+  charging_station:
+    x: 0.08
+    y: 0.85
+    yaw: 3.1416    # facing west (docked)
+
+  idle_park_1:
+    x: 0.20
+    y: 0.60
+    yaw: 0.0
+
+  idle_park_2:
+    x: 0.50
+    y: 0.60
+    yaw: 0.0
+
+  # === Corridor waypoints (for path planning) ===
+  corridor_west:
+    x: 0.15
+    y: 0.50
+    yaw: 0.0
+
+  corridor_center:
+    x: 1.00
+    y: 0.50
+    yaw: 0.0
+
+  corridor_east:
+    x: 1.85
+    y: 0.50
+    yaw: 0.0
+
+# === Transport task routes (matching casting-factory backend) ===
+transport_routes:
+  # TRN-001: Pouring → Post-processing (demolding)
+  casting_to_demolding:
+    waypoints: [pouring_pickup, corridor_center, demolding_pickup]
+    priority: high
+
+  # TRN-002: Demolding → Inspection
+  demolding_to_inspection:
+    waypoints: [demolding_pickup, inspection_pickup]
+    priority: medium
+
+  # TRN-003: Inspection → Good-parts storage
+  inspection_to_storage:
+    waypoints: [inspection_pickup, corridor_east, storage_dropoff]
+    priority: medium
+
+  # TRN-004: Inspection → Defect bin
+  inspection_to_defect:
+    waypoints: [inspection_pickup, corridor_east, defect_dropoff]
+    priority: low
+
+  # TRN-005: Storage → Shipping
+  storage_to_shipping:
+    waypoints: [storage_dropoff, shipping_dropoff]
+    priority: high
+
+  # Return to charging
+  return_to_charge:
+    waypoints: [corridor_west, charging_station]
+    priority: low

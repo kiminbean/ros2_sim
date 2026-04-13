@@ -1,0 +1,49 @@
+# SmartCast FMS Configuration
+# Matches casting-factory backend parameters
+
+fleet:
+  amr_count: 3
+  amr_names: ['amr1', 'amr2', 'amr3']
+  max_linear_speed: 0.5    # m/s (conservative for demo)
+  max_angular_speed: 0.5   # rad/s
+  position_tolerance: 0.05  # ±5cm (SR requirement)
+  heading_tolerance: 0.087  # ±5° (SR requirement)
+  low_battery_threshold: 30  # % — trigger charging
+
+cobots:
+  manufacturing:
+    prefix: 'mfg'
+    position: [0.65, 0.20, 0.0]
+    role: 'pouring'
+  stacking:
+    prefix: 'stk'
+    position: [1.15, 0.20, 0.0]
+    role: 'demolding'
+
+production:
+  stages:
+    - {name: melting, duration_sec: 5.0, equipment: FRN-001}
+    - {name: molding, duration_sec: 4.0, equipment: MLD-001}
+    - {name: pouring, duration_sec: 6.0, equipment: ARM-001, cobot: mfg}
+    - {name: cooling, duration_sec: 8.0, equipment: CVR-001}
+    - {name: demolding, duration_sec: 5.0, equipment: ARM-002, cobot: stk}
+    - {name: inspection, duration_sec: 3.0, equipment: CAM-001}
+    - {name: classification, duration_sec: 2.0, equipment: SRT-001}
+    - {name: storage, duration_sec: 3.0, equipment: RACK}
+
+# 7-factor priority weights (from casting-factory schedule.py)
+priority:
+  delivery_urgency: 25
+  readiness: 20
+  order_age: 15
+  quantity: 15
+  material_type: 10
+  post_processing: 10
+  manual_override: 5
+
+safety:
+  amr_max_speed: 1.0        # absolute max (SR requirement)
+  amr_max_rotation: 0.5     # absolute max (SR requirement)
+  inspection_accuracy: 0.95  # ≥95% (SR requirement)
+  sorting_accuracy: 0.99     # ≥99% (SR requirement)
+  conveyor_stop_time: 0.5    # seconds (SR requirement)

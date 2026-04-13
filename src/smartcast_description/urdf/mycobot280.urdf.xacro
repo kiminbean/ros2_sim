@@ -1,0 +1,330 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="mycobot280">
+  <!--
+    Simplified MyCobot280 (Elephant Robotics)
+    - 6-DOF collaborative robot arm
+    - Reach: ~280mm
+    - Payload: ~250g
+    - For Gazebo simulation (geometric primitives)
+  -->
+
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="use_sim" default="true"/>
+  <xacro:arg name="parent" default="world"/>
+  <xacro:arg name="xyz" default="0 0 0"/>
+  <xacro:arg name="rpy" default="0 0 0"/>
+  <xacro:arg name="define_parent_link" default="false"/>
+
+  <xacro:property name="prefix" value="$(arg prefix)"/>
+
+  <!-- When used standalone (RSP), define the parent link ourselves -->
+  <xacro:if value="$(arg define_parent_link)">
+    <link name="$(arg parent)"/>
+  </xacro:if>
+
+  <!-- DH-like parameters for MyCobot280 (approximate) -->
+  <xacro:property name="base_height" value="0.070"/>
+  <xacro:property name="link1_length" value="0.042"/>
+  <xacro:property name="link2_length" value="0.110"/>
+  <xacro:property name="link3_length" value="0.110"/>
+  <xacro:property name="link4_length" value="0.065"/>
+  <xacro:property name="link5_length" value="0.040"/>
+  <xacro:property name="link6_length" value="0.035"/>
+  <xacro:property name="link_radius" value="0.022"/>
+  <xacro:property name="joint_radius" value="0.025"/>
+  <xacro:property name="base_radius" value="0.040"/>
+  <xacro:property name="link_mass" value="0.15"/>
+  <xacro:property name="gripper_length" value="0.050"/>
+
+  <material name="${prefix}cobot_white">
+    <color rgba="0.95 0.95 0.95 1.0"/>
+  </material>
+  <material name="${prefix}cobot_blue">
+    <color rgba="0.1 0.3 0.7 1.0"/>
+  </material>
+  <material name="${prefix}cobot_grey">
+    <color rgba="0.5 0.5 0.5 1.0"/>
+  </material>
+
+  <xacro:macro name="cylinder_inertia_cobot" params="m r h">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(3*r*r+h*h)/12}" ixy="0" ixz="0"
+               iyy="${m*(3*r*r+h*h)/12}" iyz="0"
+               izz="${m*r*r/2}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Fixed to parent -->
+  <joint name="${prefix}base_fixed_joint" type="fixed">
+    <parent link="$(arg parent)"/>
+    <child link="${prefix}base_link"/>
+    <origin xyz="$(arg xyz)" rpy="$(arg rpy)"/>
+  </joint>
+
+  <!-- Base link -->
+  <link name="${prefix}base_link">
+    <visual>
+      <geometry>
+        <cylinder radius="${base_radius}" length="${base_height}"/>
+      </geometry>
+      <origin xyz="0 0 ${base_height/2}" rpy="0 0 0"/>
+      <material name="${prefix}cobot_white"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${base_radius}" length="${base_height}"/>
+      </geometry>
+      <origin xyz="0 0 ${base_height/2}" rpy="0 0 0"/>
+    </collision>
+    <xacro:cylinder_inertia_cobot m="0.5" r="${base_radius}" h="${base_height}"/>
+  </link>
+
+  <!-- Joint 1: Base rotation (yaw) -->
+  <link name="${prefix}link1">
+    <visual>
+      <geometry>
+        <cylinder radius="${joint_radius}" length="${link1_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link1_length/2}" rpy="0 0 0"/>
+      <material name="${prefix}cobot_blue"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${joint_radius}" length="${link1_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link1_length/2}" rpy="0 0 0"/>
+    </collision>
+    <xacro:cylinder_inertia_cobot m="${link_mass}" r="${joint_radius}" h="${link1_length}"/>
+  </link>
+
+  <joint name="${prefix}joint1" type="revolute">
+    <parent link="${prefix}base_link"/>
+    <child link="${prefix}link1"/>
+    <origin xyz="0 0 ${base_height}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="${-pi}" upper="${pi}" effort="5.0" velocity="3.14"/>
+    <dynamics damping="0.05" friction="0.1"/>
+  </joint>
+
+  <!-- Joint 2: Shoulder pitch -->
+  <link name="${prefix}link2">
+    <visual>
+      <geometry>
+        <cylinder radius="${link_radius}" length="${link2_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link2_length/2}" rpy="0 0 0"/>
+      <material name="${prefix}cobot_white"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${link_radius}" length="${link2_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link2_length/2}" rpy="0 0 0"/>
+    </collision>
+    <xacro:cylinder_inertia_cobot m="${link_mass}" r="${link_radius}" h="${link2_length}"/>
+  </link>
+
+  <joint name="${prefix}joint2" type="revolute">
+    <parent link="${prefix}link1"/>
+    <child link="${prefix}link2"/>
+    <origin xyz="0 0 ${link1_length}" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="${-pi*165/180}" upper="${pi*165/180}" effort="5.0" velocity="3.14"/>
+    <dynamics damping="0.05" friction="0.1"/>
+  </joint>
+
+  <!-- Joint 3: Elbow pitch -->
+  <link name="${prefix}link3">
+    <visual>
+      <geometry>
+        <cylinder radius="${link_radius}" length="${link3_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link3_length/2}" rpy="0 0 0"/>
+      <material name="${prefix}cobot_blue"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${link_radius}" length="${link3_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link3_length/2}" rpy="0 0 0"/>
+    </collision>
+    <xacro:cylinder_inertia_cobot m="${link_mass}" r="${link_radius}" h="${link3_length}"/>
+  </link>
+
+  <joint name="${prefix}joint3" type="revolute">
+    <parent link="${prefix}link2"/>
+    <child link="${prefix}link3"/>
+    <origin xyz="0 0 ${link2_length}" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="${-pi*165/180}" upper="${pi*165/180}" effort="5.0" velocity="3.14"/>
+    <dynamics damping="0.05" friction="0.1"/>
+  </joint>
+
+  <!-- Joint 4: Wrist yaw -->
+  <link name="${prefix}link4">
+    <visual>
+      <geometry>
+        <cylinder radius="${link_radius}" length="${link4_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link4_length/2}" rpy="0 0 0"/>
+      <material name="${prefix}cobot_white"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${link_radius}" length="${link4_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link4_length/2}" rpy="0 0 0"/>
+    </collision>
+    <xacro:cylinder_inertia_cobot m="${link_mass}" r="${link_radius}" h="${link4_length}"/>
+  </link>
+
+  <joint name="${prefix}joint4" type="revolute">
+    <parent link="${prefix}link3"/>
+    <child link="${prefix}link4"/>
+    <origin xyz="0 0 ${link3_length}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="${-pi}" upper="${pi}" effort="5.0" velocity="3.14"/>
+    <dynamics damping="0.05" friction="0.1"/>
+  </joint>
+
+  <!-- Joint 5: Wrist pitch -->
+  <link name="${prefix}link5">
+    <visual>
+      <geometry>
+        <cylinder radius="${link_radius}" length="${link5_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link5_length/2}" rpy="0 0 0"/>
+      <material name="${prefix}cobot_blue"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${link_radius}" length="${link5_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link5_length/2}" rpy="0 0 0"/>
+    </collision>
+    <xacro:cylinder_inertia_cobot m="${link_mass}" r="${link_radius}" h="${link5_length}"/>
+  </link>
+
+  <joint name="${prefix}joint5" type="revolute">
+    <parent link="${prefix}link4"/>
+    <child link="${prefix}link5"/>
+    <origin xyz="0 0 ${link4_length}" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="${-pi*165/180}" upper="${pi*165/180}" effort="5.0" velocity="3.14"/>
+    <dynamics damping="0.05" friction="0.1"/>
+  </joint>
+
+  <!-- Joint 6: End-effector roll -->
+  <link name="${prefix}link6">
+    <visual>
+      <geometry>
+        <cylinder radius="0.018" length="${link6_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link6_length/2}" rpy="0 0 0"/>
+      <material name="${prefix}cobot_grey"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.018" length="${link6_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${link6_length/2}" rpy="0 0 0"/>
+    </collision>
+    <xacro:cylinder_inertia_cobot m="0.08" r="0.018" h="${link6_length}"/>
+  </link>
+
+  <joint name="${prefix}joint6" type="revolute">
+    <parent link="${prefix}link5"/>
+    <child link="${prefix}link6"/>
+    <origin xyz="0 0 ${link5_length}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="${-pi}" upper="${pi}" effort="5.0" velocity="3.14"/>
+    <dynamics damping="0.05" friction="0.1"/>
+  </joint>
+
+  <!-- Gripper (simplified) -->
+  <link name="${prefix}gripper_link">
+    <visual>
+      <geometry>
+        <box size="0.030 0.060 ${gripper_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${gripper_length/2}" rpy="0 0 0"/>
+      <material name="${prefix}cobot_grey"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.030 0.060 ${gripper_length}"/>
+      </geometry>
+      <origin xyz="0 0 ${gripper_length/2}" rpy="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="${prefix}gripper_joint" type="fixed">
+    <parent link="${prefix}link6"/>
+    <child link="${prefix}gripper_link"/>
+    <origin xyz="0 0 ${link6_length}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Tool center point -->
+  <link name="${prefix}tcp"/>
+  <joint name="${prefix}tcp_joint" type="fixed">
+    <parent link="${prefix}gripper_link"/>
+    <child link="${prefix}tcp"/>
+    <origin xyz="0 0 ${gripper_length}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Gazebo colors -->
+  <xacro:if value="$(arg use_sim)">
+    <gazebo reference="${prefix}base_link">
+      <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+    </gazebo>
+    <gazebo reference="${prefix}link1">
+      <material><ambient>0.1 0.3 0.7 1</ambient><diffuse>0.1 0.3 0.7 1</diffuse></material>
+    </gazebo>
+    <gazebo reference="${prefix}link2">
+      <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+    </gazebo>
+    <gazebo reference="${prefix}link3">
+      <material><ambient>0.1 0.3 0.7 1</ambient><diffuse>0.1 0.3 0.7 1</diffuse></material>
+    </gazebo>
+    <gazebo reference="${prefix}link4">
+      <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+    </gazebo>
+    <gazebo reference="${prefix}link5">
+      <material><ambient>0.1 0.3 0.7 1</ambient><diffuse>0.1 0.3 0.7 1</diffuse></material>
+    </gazebo>
+    <gazebo reference="${prefix}link6">
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material>
+    </gazebo>
+
+    <!-- Joint position controller (Gazebo) -->
+    <gazebo>
+      <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+        <joint_name>${prefix}joint1</joint_name>
+        <joint_name>${prefix}joint2</joint_name>
+        <joint_name>${prefix}joint3</joint_name>
+        <joint_name>${prefix}joint4</joint_name>
+        <joint_name>${prefix}joint5</joint_name>
+        <joint_name>${prefix}joint6</joint_name>
+        <topic>${prefix}joint_states</topic>
+      </plugin>
+    </gazebo>
+
+    <gazebo>
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>${prefix}joint1</joint_name>
+        <joint_name>${prefix}joint2</joint_name>
+        <joint_name>${prefix}joint3</joint_name>
+        <joint_name>${prefix}joint4</joint_name>
+        <joint_name>${prefix}joint5</joint_name>
+        <joint_name>${prefix}joint6</joint_name>
+        <topic>${prefix}joint_cmd</topic>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+</robot>

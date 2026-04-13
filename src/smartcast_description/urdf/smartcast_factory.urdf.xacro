@@ -1,0 +1,407 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="smartcast_factory">
+  <!--
+    SmartCast Factory — static equipment layout
+    Demo track: 2.0m (x) × 1.0m (y)
+
+    Zone layout (scaled for demo):
+      x=0.10~0.30 : Melting Zone (furnace)
+      x=0.35~0.50 : Mold Zone (mold press)
+      x=0.55~0.75 : Pouring Zone + Cobot #1 (Manufacturing)
+      x=0.80~1.00 : Cooling Zone (conveyor segment)
+      x=1.05~1.25 : Demolding Zone + Cobot #2 (Stacking)
+      x=1.30~1.50 : Inspection Zone (camera + sorter)
+      x=1.55~1.70 : Good-parts storage
+      x=1.75~1.90 : Defect bin + Shipping
+      y=0.10~0.30 : Equipment row (south)
+      y=0.40~0.60 : AMR corridor
+      y=0.70~0.90 : Storage row (north)
+      (0.0, 0.85)  : Charging station
+  -->
+
+  <!-- ========== STATIC EQUIPMENT ========== -->
+
+  <link name="world"/>
+
+  <!-- Floor (ground plane visual reference) -->
+  <link name="factory_floor">
+    <visual>
+      <geometry>
+        <box size="2.2 1.2 0.002"/>
+      </geometry>
+      <origin xyz="1.0 0.5 -0.001" rpy="0 0 0"/>
+      <material name="floor_grey">
+        <color rgba="0.85 0.85 0.85 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="2.2 1.2 0.002"/>
+      </geometry>
+      <origin xyz="1.0 0.5 -0.001" rpy="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="100.0"/>
+      <inertia ixx="10" ixy="0" ixz="0" iyy="10" iyz="0" izz="10"/>
+    </inertial>
+  </link>
+  <joint name="floor_joint" type="fixed">
+    <parent link="world"/>
+    <child link="factory_floor"/>
+  </joint>
+
+  <!-- ===== Zone markers (colored floor patches) ===== -->
+
+  <!-- Melting zone marker -->
+  <link name="zone_melting">
+    <visual>
+      <geometry><box size="0.25 0.25 0.001"/></geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="red_zone"><color rgba="0.9 0.2 0.1 0.4"/></material>
+    </visual>
+  </link>
+  <joint name="zone_melting_joint" type="fixed">
+    <parent link="world"/>
+    <child link="zone_melting"/>
+    <origin xyz="0.20 0.20 0.001" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Mold zone marker -->
+  <link name="zone_mold">
+    <visual>
+      <geometry><box size="0.20 0.25 0.001"/></geometry>
+      <material name="orange_zone"><color rgba="0.9 0.6 0.1 0.4"/></material>
+    </visual>
+  </link>
+  <joint name="zone_mold_joint" type="fixed">
+    <parent link="world"/>
+    <child link="zone_mold"/>
+    <origin xyz="0.42 0.20 0.001" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Pouring zone marker -->
+  <link name="zone_pouring">
+    <visual>
+      <geometry><box size="0.25 0.25 0.001"/></geometry>
+      <material name="yellow_zone"><color rgba="0.9 0.9 0.1 0.4"/></material>
+    </visual>
+  </link>
+  <joint name="zone_pouring_joint" type="fixed">
+    <parent link="world"/>
+    <child link="zone_pouring"/>
+    <origin xyz="0.65 0.20 0.001" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Cooling zone marker -->
+  <link name="zone_cooling">
+    <visual>
+      <geometry><box size="0.25 0.25 0.001"/></geometry>
+      <material name="cyan_zone"><color rgba="0.1 0.8 0.9 0.4"/></material>
+    </visual>
+  </link>
+  <joint name="zone_cooling_joint" type="fixed">
+    <parent link="world"/>
+    <child link="zone_cooling"/>
+    <origin xyz="0.90 0.20 0.001" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Demolding zone marker -->
+  <link name="zone_demolding">
+    <visual>
+      <geometry><box size="0.25 0.25 0.001"/></geometry>
+      <material name="green_zone"><color rgba="0.1 0.8 0.2 0.4"/></material>
+    </visual>
+  </link>
+  <joint name="zone_demolding_joint" type="fixed">
+    <parent link="world"/>
+    <child link="zone_demolding"/>
+    <origin xyz="1.15 0.20 0.001" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Inspection zone marker -->
+  <link name="zone_inspection">
+    <visual>
+      <geometry><box size="0.25 0.25 0.001"/></geometry>
+      <material name="purple_zone"><color rgba="0.6 0.1 0.9 0.4"/></material>
+    </visual>
+  </link>
+  <joint name="zone_inspection_joint" type="fixed">
+    <parent link="world"/>
+    <child link="zone_inspection"/>
+    <origin xyz="1.40 0.20 0.001" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Storage zone marker -->
+  <link name="zone_storage">
+    <visual>
+      <geometry><box size="0.25 0.25 0.001"/></geometry>
+      <material name="blue_zone"><color rgba="0.1 0.3 0.9 0.4"/></material>
+    </visual>
+  </link>
+  <joint name="zone_storage_joint" type="fixed">
+    <parent link="world"/>
+    <child link="zone_storage"/>
+    <origin xyz="1.65 0.80 0.001" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Shipping / defect bin zone marker -->
+  <link name="zone_shipping">
+    <visual>
+      <geometry><box size="0.20 0.25 0.001"/></geometry>
+      <material name="brown_zone"><color rgba="0.6 0.4 0.2 0.4"/></material>
+    </visual>
+  </link>
+  <joint name="zone_shipping_joint" type="fixed">
+    <parent link="world"/>
+    <child link="zone_shipping"/>
+    <origin xyz="1.85 0.80 0.001" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Charging station marker -->
+  <link name="zone_charging">
+    <visual>
+      <geometry><box size="0.15 0.15 0.001"/></geometry>
+      <material name="lime_zone"><color rgba="0.5 1.0 0.0 0.5"/></material>
+    </visual>
+  </link>
+  <joint name="zone_charging_joint" type="fixed">
+    <parent link="world"/>
+    <child link="zone_charging"/>
+    <origin xyz="0.08 0.85 0.001" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ===== Equipment models (simplified boxes/cylinders) ===== -->
+
+  <!-- Furnace #1 -->
+  <link name="furnace_01">
+    <visual>
+      <geometry><cylinder radius="0.06" length="0.10"/></geometry>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <material name="furnace_mat"><color rgba="0.8 0.2 0.1 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.06" length="0.10"/></geometry>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    </collision>
+    <inertial><mass value="1.0"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+  <joint name="furnace_01_joint" type="fixed">
+    <parent link="world"/>
+    <child link="furnace_01"/>
+    <origin xyz="0.20 0.15 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Mold press -->
+  <link name="mold_press_01">
+    <visual>
+      <geometry><box size="0.10 0.08 0.08"/></geometry>
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
+      <material name="mold_mat"><color rgba="0.7 0.5 0.2 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.10 0.08 0.08"/></geometry>
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
+    </collision>
+    <inertial><mass value="1.0"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+  <joint name="mold_press_01_joint" type="fixed">
+    <parent link="world"/>
+    <child link="mold_press_01"/>
+    <origin xyz="0.42 0.15 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Cooling conveyor segment -->
+  <link name="conveyor_01">
+    <visual>
+      <geometry><box size="0.20 0.08 0.03"/></geometry>
+      <origin xyz="0 0 0.015" rpy="0 0 0"/>
+      <material name="conveyor_mat"><color rgba="0.3 0.3 0.3 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.20 0.08 0.03"/></geometry>
+      <origin xyz="0 0 0.015" rpy="0 0 0"/>
+    </collision>
+    <inertial><mass value="0.5"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+  <joint name="conveyor_01_joint" type="fixed">
+    <parent link="world"/>
+    <child link="conveyor_01"/>
+    <origin xyz="0.90 0.15 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Inspection camera (on a pole) -->
+  <link name="inspection_camera">
+    <visual>
+      <geometry><box size="0.03 0.03 0.03"/></geometry>
+      <origin xyz="0 0 0.20" rpy="0 0 0"/>
+      <material name="cam_mat"><color rgba="0.1 0.1 0.1 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.005" length="0.20"/></geometry>
+      <origin xyz="0 0 0.10" rpy="0 0 0"/>
+    </collision>
+    <inertial><mass value="0.2"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="inspection_camera_joint" type="fixed">
+    <parent link="world"/>
+    <child link="inspection_camera"/>
+    <origin xyz="1.40 0.15 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Sorter -->
+  <link name="sorter_01">
+    <visual>
+      <geometry><box size="0.08 0.10 0.05"/></geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <material name="sorter_mat"><color rgba="0.4 0.4 0.6 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.08 0.10 0.05"/></geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+    </collision>
+    <inertial><mass value="0.3"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="sorter_01_joint" type="fixed">
+    <parent link="world"/>
+    <child link="sorter_01"/>
+    <origin xyz="1.50 0.15 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Good-parts storage rack -->
+  <link name="storage_rack">
+    <visual>
+      <geometry><box size="0.20 0.15 0.10"/></geometry>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <material name="rack_mat"><color rgba="0.2 0.4 0.7 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.20 0.15 0.10"/></geometry>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    </collision>
+    <inertial><mass value="1.0"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+  <joint name="storage_rack_joint" type="fixed">
+    <parent link="world"/>
+    <child link="storage_rack"/>
+    <origin xyz="1.65 0.85 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Defect bin -->
+  <link name="defect_bin">
+    <visual>
+      <geometry><box size="0.10 0.10 0.08"/></geometry>
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
+      <material name="bin_mat"><color rgba="0.8 0.1 0.1 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.10 0.10 0.08"/></geometry>
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
+    </collision>
+    <inertial><mass value="0.3"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="defect_bin_joint" type="fixed">
+    <parent link="world"/>
+    <child link="defect_bin"/>
+    <origin xyz="1.85 0.85 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Boundary walls (low walls for the demo track) -->
+  <!-- South wall -->
+  <link name="wall_south">
+    <visual>
+      <geometry><box size="2.2 0.01 0.05"/></geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <material name="wall_mat"><color rgba="0.6 0.6 0.6 0.5"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="2.2 0.01 0.05"/></geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+    </collision>
+    <inertial><mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+  <joint name="wall_south_joint" type="fixed">
+    <parent link="world"/>
+    <child link="wall_south"/>
+    <origin xyz="1.0 -0.005 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- North wall -->
+  <link name="wall_north">
+    <visual>
+      <geometry><box size="2.2 0.01 0.05"/></geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <material name="wall_mat_n"><color rgba="0.6 0.6 0.6 0.5"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="2.2 0.01 0.05"/></geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+    </collision>
+    <inertial><mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+  <joint name="wall_north_joint" type="fixed">
+    <parent link="world"/>
+    <child link="wall_north"/>
+    <origin xyz="1.0 1.005 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- West wall -->
+  <link name="wall_west">
+    <visual>
+      <geometry><box size="0.01 1.01 0.05"/></geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <material name="wall_mat_w"><color rgba="0.6 0.6 0.6 0.5"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.01 1.01 0.05"/></geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+    </collision>
+    <inertial><mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+  <joint name="wall_west_joint" type="fixed">
+    <parent link="world"/>
+    <child link="wall_west"/>
+    <origin xyz="-0.105 0.5 0.0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- East wall -->
+  <link name="wall_east">
+    <visual>
+      <geometry><box size="0.01 1.01 0.05"/></geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <material name="wall_mat_e"><color rgba="0.6 0.6 0.6 0.5"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.01 1.01 0.05"/></geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+    </collision>
+    <inertial><mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+  <joint name="wall_east_joint" type="fixed">
+    <parent link="world"/>
+    <child link="wall_east"/>
+    <origin xyz="2.105 0.5 0.0" rpy="0 0 0"/>
+  </joint>
+
+</robot>

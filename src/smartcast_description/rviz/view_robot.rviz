@@ -1,0 +1,15 @@
+Panels:
+  - Class: rviz_common/Displays
+Visualization Manager:
+  Displays:
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Robot Description: robot_description
+      TF Prefix: ""
+    - Class: rviz_default_plugins/TF
+      Name: TF
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+  Global Options:
+    Fixed Frame: base_footprint
+    Frame Rate: 30
